@@ -4,6 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Indicadores y OKR — Planta Empacadora</title>
+<meta name="description" content="Indicadores y OKR de la planta empacadora — Agrícola Guapa">
+<meta name="theme-color" content="#14570a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Indicadores & OKR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agrícola Guapa">
+<meta property="og:title" content="Indicadores &amp; OKR — Planta Empacadora">
+<meta property="og:description" content="Tablero de indicadores y OKR de la planta empacadora de Agrícola Guapa.">
+<meta property="og:url" content="https://borjajhom30-coder.github.io/Indicadores-Planta/">
+<meta property="og:image" content="https://borjajhom30-coder.github.io/Indicadores-Planta/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Indicadores &amp; OKR — Planta Empacadora">
+<meta name="twitter:description" content="Tablero de indicadores y OKR de la planta empacadora de Agrícola Guapa.">
+<meta name="twitter:image" content="https://borjajhom30-coder.github.io/Indicadores-Planta/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -448,6 +471,19 @@ if(xr(e,"index.xml"))throw new Error("Unsupported NUMBERS 09 file");throw new Er
     .okr-objective{grid-template-columns:1fr 1fr;}
     .okr-objective > div:first-child{grid-column:1/-1;}
   }
+
+/* ===== Aviso de instalar la app ===== */
+#installBar{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;display:none;align-items:center;gap:12px;
+  background:#14570a;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);
+  max-width:560px;margin:0 auto;font-family:inherit;}
+#installBar.show{display:flex;}
+#installBar img{width:48px;height:48px;border-radius:12px;flex:none;}
+#installBar .ib-txt{flex:1;min-width:0;font-size:14px;line-height:1.3;}
+#installBar .ib-txt b{display:block;font-size:15px;}
+#installBar .ib-txt span{opacity:.92;}
+#installBar button{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;}
+#installBar #ibGo{background:#ffd400;color:#173d0a;}
+#installBar #ibX{background:transparent;color:#fff;font-size:20px;padding:4px 8px;line-height:1;}
 </style>
 </head>
 <body>
@@ -841,6 +877,13 @@ if(xr(e,"index.xml"))throw new Error("Unsupported NUMBERS 09 file");throw new Er
 
 </div>
 
+
+<div id="installBar" role="dialog" aria-label="Instalar la aplicación">
+  <img src="icon-192.png" alt="">
+  <div class="ib-txt"><b>Instala la app Indicadores &amp; OKR</b><span id="ibMsg">Ábrela con un toque desde tu pantalla de inicio.</span></div>
+  <button id="ibGo" type="button">Instalar</button>
+  <button id="ibX" type="button" aria-label="Cerrar">×</button>
+</div>
 <script id="app-data" type="application/json">__DATA_PLACEHOLDER__</script>
 <script>
 
@@ -2991,5 +3034,35 @@ if(xr(e,"index.xml"))throw new Error("Unsupported NUMBERS 09 file");throw new Er
 
 
 
+<script>
+(function(){
+  try{ if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); } }catch(e){}
+  var bar=document.getElementById('installBar'); if(!bar) return;
+  var go=document.getElementById('ibGo'), x=document.getElementById('ibX'), msg=document.getElementById('ibMsg');
+  var KEY='installBarHiddenUntil', deferred=null;
+  function standalone(){ try{ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true; }catch(e){return false;} }
+  function hidden(){ try{ return Date.now()<Number(localStorage.getItem(KEY)||0); }catch(e){return false;} }
+  function hideFor(days){ try{ localStorage.setItem(KEY,String(Date.now()+days*864e5)); }catch(e){} bar.classList.remove('show'); }
+  if(standalone()) return;
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var isMobile=isIOS||/Android|Mobile/i.test(ua);
+  function show(){ if(hidden()||standalone()) return; bar.classList.add('show'); }
+  x.addEventListener('click',function(){ hideFor(3); });
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; go.style.display=''; msg.textContent='Ábrela con un toque desde tu pantalla de inicio.'; show(); });
+  window.addEventListener('appinstalled',function(){ bar.classList.remove('show'); deferred=null; });
+  go.addEventListener('click',function(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(r){ deferred=null; if(r&&r.outcome==='accepted'){ bar.classList.remove('show'); } else { hideFor(3); } }); }
+    else { hideFor(3); }
+  });
+  if(isIOS){
+    go.style.display='none';
+    msg.innerHTML='Toca <b style="display:inline">Compartir</b> (cuadro con flecha) y luego <b style="display:inline">«Añadir a pantalla de inicio»</b>.';
+    setTimeout(show,2500);
+  } else if(isMobile){
+    setTimeout(function(){ if(!deferred){ go.style.display='none'; msg.innerHTML='Abre el menú del navegador (⋮) y toca <b style="display:inline">«Instalar app»</b> o <b style="display:inline">«Añadir a pantalla de inicio»</b>.'; show(); } },3500);
+  }
+})();
+</script>
 </body>
 </html>
